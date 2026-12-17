@@ -41,7 +41,7 @@ A로 다시 로그인하면 불러와지는 것을 확인했다.
 
 | 게시글 검색 | 새 글 작성 | 게시글 상세 및 댓글 |
 | :---: | :---: | :---: |
-| <img src="community-search.png" width="200" alt="커뮤니티 게시글 검색 화면"> | <img src="community-write.png" width="200" alt="새 게시글 작성 화면"> | <img src="community-comments.png" width="200" alt="게시글 상세와 댓글 입력 화면"> |
+| <img src="community-search.png.png" width="200" alt="커뮤니티 게시글 검색 화면"> | <img src="community-write.png.png" width="200" alt="새 게시글 작성 화면"> | <img src="community-comments.png.png" width="200" alt="게시글 상세와 댓글 입력 화면"> |
 | 제목과 내용으로 게시글을 검색한다. | 별도 화면에서 익명으로 게시글을 작성한다. | 게시글을 읽고 하단에서 댓글을 작성한다. |
 
 ## 실행 방법
