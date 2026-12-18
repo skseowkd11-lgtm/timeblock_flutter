@@ -90,3 +90,66 @@ Android Studio에서 프로젝트를 열고, 실행 환경에 맞는 Firebase �
 
     flutter pub get
     flutter run
+
+
+
+
+
+## 주요 기능과 코드 위치
+
+### 로그인과 계정별 저장
+
+| 기능 | 코드 위치 | 구현 내용 |
+| --- | --- | --- |
+| 이메일 회원가입·로그인 | [`auth_gate.dart`](lib/auth_gate.dart) · `_submit()` | 이메일과 비밀번호를 받아 Firebase Authentication으로 회원가입 또는 로그인을 처리한다. |
+| 로그인 상태에 따른 화면 전환 | [`auth_gate.dart`](lib/auth_gate.dart) · `AuthGate.build()` | Firebase 인증 상태를 확인해 로그인 화면과 앱 본화면을 전환한다. |
+| 계정별 SQLite 파일 분리 | [`repo.dart`](lib/repo.dart) · `Repo.forUser()`, `_open()` | 로그인한 사용자의 `uid`를 기준으로 SQLite 파일을 선택해 시간표와 설정을 계정별로 저장한다. |
+| 저장 데이터 불러오기 | [`repo.dart`](lib/repo.dart) · `_create()`, `_loadAll()` | SQLite 테이블을 생성하고 이전에 저장한 시간표, 과목, 설정을 불러온다. |
+| 로그아웃 처리 | [`main.dart`](lib/main.dart) · `_signOut()` | 진행 중인 알림·위젯 작업이 끝나기를 기다린 뒤 기존 계정의 알림과 위젯 정보를 정리한다. |
+
+### 시간표와 수강 바구니
+
+| 기능 | 코드 위치 | 구현 내용 |
+| --- | --- | --- |
+| 시간표 추가·이름 변경·삭제 | [`main.dart`](lib/main.dart) · `_addTable()`, `_renameTable()`, `_deleteTable()` / [`repo.dart`](lib/repo.dart) · `addTimetable()`, `renameTimetable()`, `deleteTimetable()` | 화면에서 입력한 내용을 저장소에 반영해 여러 시간표를 관리한다. |
+| 시간표 전환 | [`main.dart`](lib/main.dart) · `_scheduleCard()`, `_onPageChanged()` | 시간표를 좌우로 넘겨 볼 수 있게 하고, 마지막으로 선택한 시간표를 저장한다. |
+| 주간 시간표와 현재 시간 표시 | [`main.dart`](lib/main.dart) · `_grid()`, `_courseBlock()`, `_nowLine()` | 요일과 시간에 따라 수업 블록을 배치하고 현재 시간을 선으로 표시한다. |
+| 과목 등록·수정·삭제 | [`main.dart`](lib/main.dart) · `_showCourseDialog()`, `_deleteCourse()` / [`repo.dart`](lib/repo.dart) · `upsertCourse()`, `deleteCourse()` | 과목 정보를 입력받아 저장하고, 수정하거나 삭제한 내용을 반영한다. |
+| 수강 바구니 | [`main.dart`](lib/main.dart) · `_basket`, `_basketCard()`, `_basketTile()` | 아직 시간표에 배치하지 않은 과목을 모아 보여준다. |
+| 분반 수업 등록 | [`main.dart`](lib/main.dart) · `_showCourseDialog()`, `_sessionLabel()` / [`repo.dart`](lib/repo.dart) · `addCourseSessions()` | 한 과목을 1회차와 2회차로 나눠 저장하고, 각 회차를 서로 다른 요일과 시간에 배치할 수 있게 한다. |
+| 요일·시간 선택 배치 | [`main.dart`](lib/main.dart) · `_pickTime()`, `_place()` | 바구니에 있는 과목의 요일과 시작 시간을 선택해 시간표에 넣는다. |
+| 드래그 배치 | [`main.dart`](lib/main.dart) · `_dropCourse()`, `_place()` | 블록을 놓은 좌표를 요일과 시작 시간으로 바꿔 배치한다. 시작 시간은 15분 단위로 맞춘다. |
+| 수업 시간 겹침 검사 | [`main.dart`](lib/main.dart) · `_place()`, `_courseClashMessage()` | 같은 요일의 수업 시간이 겹치는지 확인하고, 겹치는 경우 해당 시간 구간을 안내한다. |
+| 시간표 확대·축소 | [`main.dart`](lib/main.dart) · `_zoom()`, `_onPointerMove()` | 확대·축소 조작에 따라 시간표에서 한 시간이 차지하는 높이를 바꾼다. |
+
+### 학업 일정과 학점
+
+| 기능 | 코드 위치 | 구현 내용 |
+| --- | --- | --- |
+| 과제·시험 일정 등록 및 조회 | [`main.dart`](lib/main.dart) · `_showAcademicSchedule()`, `_upcomingAcademicEntries()` | 과목별로 과제와 시험 일정을 저장하고 다가오는 일정을 날짜순으로 조회한다. |
+| 과제·시험 D-day 표시 | [`main.dart`](lib/main.dart) · `_academicScheduleCard()` | 가까운 과제·시험 일정 두 건을 시간표 화면에 표시한다. |
+| 휴강·보강 등록과 표시 | [`main.dart`](lib/main.dart) · `_registerClassChange()`, `_classChanges()`, `_classChangeBlock()` | 과목별 휴강·보강 정보를 저장하고 시간표에서 해당 날짜의 변경 내용을 표시한다. |
+| 과목별 학점과 총학점 | [`main.dart`](lib/main.dart) · `_editCourseCredits()`, `_courseCredits()`, `_totalCredits`, `_courseGroupId()` | 과목별 학점을 저장하고 총학점을 계산한다. 같은 과목의 분반은 공통 ID로 묶어 학점을 한 번만 더한다. |
+| 과목 상세 보기 | [`main.dart`](lib/main.dart) · `_showDetail()` | 과목 정보를 보여주고 학점, 과제·시험, 휴강·보강 관리 화면으로 연결한다. |
+
+### 알림·홈 위젯·화면 설정
+
+| 기능 | 코드 위치 | 구현 내용 |
+| --- | --- | --- |
+| 수업 알림 설정과 예약 | [`main.dart`](lib/main.dart) · `_setNotify()`, `_setLead()`, `_afterChange()` / [`notification_service.dart`](lib/notification_service.dart) · `requestPermission()`, `scheduleWeekly()` | 사용자가 설정한 시간만큼 수업 시작 전에 알림을 받을 수 있도록 예약한다. |
+| 휴강·보강에 따른 알림 갱신 | [`notification_service.dart`](lib/notification_service.dart) · `scheduleWeekly()` | 휴강일에는 기존 수업 알림을 건너뛰고, 보강 일정에는 별도 알림을 예약한다. |
+| 다음 수업 조회 | [`main.dart`](lib/main.dart) · `_nextClass()`, `_nextClassTile()` | 다음 수업을 계산해 앱 화면에 보여준다. |
+| Android 홈 위젯 | [`main.dart`](lib/main.dart) · `_syncWidget()`, `_writeCurrentWidget()`, `_pinWidget()` / [`TimeBlockWidgetProvider.kt`](android/app/src/main/kotlin/com/example/timeblock/TimeBlockWidgetProvider.kt) · `onUpdate()` | Flutter에서 다음 수업 정보를 위젯에 전달하고, Android 위젯이 해당 정보를 표시한다. |
+| 배경·격자선·테마·주말 표시 | [`main.dart`](lib/main.dart) · `_showTableStyle()`, `_setSeed()`, `_setWeekend()` / [`repo.dart`](lib/repo.dart) · `putSetting()` | 시간표 배경과 격자선, 앱 색상, 주말 표시 여부를 바꾸고 선택한 설정을 저장한다. |
+| 시간표 이미지 공유 | [`main.dart`](lib/main.dart) · `_shareTable()` | 현재 시간표 영역을 PNG 이미지로 만든 뒤 기기의 공유 메뉴를 연다. |
+
+### 캠퍼스 커뮤니티
+
+| 기능 | 코드 위치 | 구현 내용 |
+| --- | --- | --- |
+| 게시글 목록·검색 | [`main.dart`](lib/main.dart) · `_community()` / [`community_store.dart`](lib/community_store.dart) · `watchPosts()` | Firestore에서 게시글을 최신순으로 받아오고, 제목이나 내용에 검색어가 포함된 글을 표시한다. |
+| 익명 게시글 작성 | [`main.dart`](lib/main.dart) · `_writePost()` / [`community_pages.dart`](lib/community_pages.dart) · `PostEditorPage`, `_save()` / [`community_store.dart`](lib/community_store.dart) · `addPost()` | 제목과 본문을 입력받아 게시글을 저장하고, 작성자 이름은 화면에 익명으로 표시한다. |
+| 게시글 상세·댓글 조회 | [`main.dart`](lib/main.dart) · `_openPost()` / [`community_pages.dart`](lib/community_pages.dart) · `PostDetailPage` / [`community_store.dart`](lib/community_store.dart) · `watchComments()` | 게시글 본문과 댓글을 보여주고, Firestore에서 받은 댓글 변경 사항을 상세 화면에 반영한다. |
+| 댓글 작성·삭제 | [`community_pages.dart`](lib/community_pages.dart) · `_addComment()`, `_deleteComment()` / [`community_store.dart`](lib/community_store.dart) · `addComment()`, `deleteComment()` | 댓글을 게시글의 하위 컬렉션에 저장하거나 삭제한다. |
+| 작성자 구분과 글 수정 | [`community_pages.dart`](lib/community_pages.dart) · `PostDetailPage`, `_edit()` / [`community_store.dart`](lib/community_store.dart) · `currentUserId`, `updatePost()` | 현재 로그인한 사용자의 `uid`와 글의 작성자 ID를 비교해 본인이 작성한 글에 수정·삭제 메뉴를 표시한다. |
+| 게시글과 하위 댓글 함께 삭제 | [`community_pages.dart`](lib/community_pages.dart) · `_delete()` / [`community_store.dart`](lib/community_store.dart) · `deletePost()`, `batch.commit()` | 게시글과 그 글에 달린 댓글을 같은 Firestore 배치에 담아 한 번에 삭제한다. |
