@@ -44,6 +44,39 @@ A로 다시 로그인하면 불러와지는 것을 확인했다.
 | <img src="community-search.png.png" width="200" alt="커뮤니티 게시글 검색 화면"> | <img src="community-write.png.png" width="200" alt="새 게시글 작성 화면"> | <img src="community-comments.png.png" width="200" alt="게시글 상세와 댓글 입력 화면"> |
 | 제목과 내용으로 게시글을 검색한다. | 별도 화면에서 익명으로 게시글을 작성한다. | 게시글을 읽고 하단에서 댓글을 작성한다. |
 
+## 시스템 아키텍처
+
+```mermaid
+flowchart LR
+    User["사용자"] --> App["TimeBlock 앱 · Flutter / Dart"]
+
+    subgraph Device["Android 기기"]
+        App
+        Repo["Repo.forUser(uid)"]
+        DB[("계정별 SQLite 파일")]
+        Widget["수업 알림 · 홈 위젯"]
+
+        App -->|"시간표 저장·조회 요청"| Repo
+        Repo -->|"uid에 맞는 파일 선택"| DB
+        App -->|"시간표 변경 시 갱신"| Widget
+    end
+
+    subgraph Firebase["Firebase"]
+        Auth["Firebase Authentication"]
+        Store[("Cloud Firestore")]
+    end
+
+    App -->|"로그인 요청"| Auth
+    Auth -->|"로그인한 사용자 uid"| App
+    App -->|"게시글·댓글 저장"| Store
+    Store -->|"snapshots()로 변경 사항 전달"| App
+```
+
+- **커뮤니티** — 게시글과 댓글은 Cloud Firestore에 저장합니다. 앱은 변경 사항을 받아 커뮤니티 화면에 반영합니다.
+- **시간표** — 로그인한 사용자의 `uid`를 `Repo.forUser(uid)`에 전달합니다. 해당 계정의 SQLite 파일을 열어 시간표를 저장하고 불러옵니다.
+- **알림과 홈 위젯** — 시간표가 변경되면 수업 알림과 홈 위젯에 변경 내용을 반영합니다.
+
+
 ## 실행 방법
 
 Android Studio에서 프로젝트를 열고, 실행 환경에 맞는 Firebase 설정 파일을
