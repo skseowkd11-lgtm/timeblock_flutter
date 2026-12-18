@@ -7,7 +7,7 @@ TimeBlock은 대학생이 주간 시간표와 학업 일정을 관리하고,
 - 개발 환경 — Flutter, Dart, Android Studio
 - 인증 및 저장 — Firebase Authentication, Cloud Firestore, SQLite
 
-- ## 개발 배경
+## 개발 배경
 
 대학생은 매 학기 시간표를 짜고, 과제 마감일과 시험 일정을 따로 관리해야 한다. 휴강이나 보강이 생기면 기존 시간표와 달라진 일정을 다시 확인해야 하는 불편도 있다.
 
